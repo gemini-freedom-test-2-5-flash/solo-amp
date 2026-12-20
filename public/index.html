@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SoloAmp — Skinnable Retro Web Audio Studio</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body data-backdrop="mac99">
+  <header class="menu-bar">
+    <div class="menu-left">
+      <span class="brand-mark">&#9835; SoloAmp</span>
+      <div class="menu-group" role="group" aria-label="Player Skins">
+        <span class="menu-label">Face:</span>
+        <button class="menu-btn active" data-skin-btn="audion">Audion Oval</button>
+        <button class="menu-btn" data-skin-btn="hifi">Hi-Fi 99</button>
+        <button class="menu-btn" data-skin-btn="cyber">Cyber Glass</button>
+      </div>
+      <div class="menu-group" role="group" aria-label="Desktop Backdrop">
+        <span class="menu-label">Desktop:</span>
+        <button class="menu-btn active" data-bg-btn="mac99">Platinum 99</button>
+        <button class="menu-btn" data-bg-btn="midnight">Studio Dark</button>
+        <button class="menu-btn" data-bg-btn="vapor">Grid 1998</button>
+      </div>
+    </div>
+    <div class="menu-right">
+      <button class="menu-btn" id="btn-center">Center Face</button>
+      <button class="menu-btn active" id="btn-toggle-drawer">Synth &amp; Sequencer</button>
+      <span class="clock-readout" id="menu-clock">00:00 UTC</span>
+    </div>
+  </header>
+
+  <main id="desktop-stage">
+    <aside class="desktop-icons" aria-label="Demo Track Disks">
+      <button class="desk-icon" data-track-idx="0" title="Load Audion 1999">
+        <span class="icon-glyph">&#128191;</span>
+        <span class="icon-label">Audion 1999.mod</span>
+      </button>
+      <button class="desk-icon" data-track-idx="1" title="Load Platinum Drift">
+        <span class="icon-glyph">&#128191;</span>
+        <span class="icon-label">Platinum Drift.mod</span>
+      </button>
+      <button class="desk-icon" data-track-idx="2" title="Load Neon Cassette">
+        <span class="icon-glyph">&#128192;</span>
+        <span class="icon-label">Neon Cassette.mod</span>
+      </button>
+      <button class="desk-icon" data-track-idx="3" title="Load Midnight Rain">
+        <span class="icon-glyph">&#128192;</span>
+        <span class="icon-label">Midnight Rain.mod</span>
+      </button>
+    </aside>
+
+    <div class="stage-hint">Drag the player face anywhere &middot; Click the visualizer to switch display mode &middot; Press A-K keys to play synth</div>
+
+    <div id="player-wrapper" data-skin="audion">
+      <div id="player-shell" role="region" aria-label="SoloAmp Player">
+        <div class="bezel-chrome">
+          <div class="face-top-drag" id="drag-handle" title="Drag player face">
+            <span class="face-brand">SOLOAMP 2.0</span>
+            <span class="drag-dots">&#8942;&#8942;&#8942;</span>
+            <span class="face-badges">
+              <span id="badge-bpm">118 BPM</span>
+              <span id="badge-mode">SYNTH</span>
+            </span>
+          </div>
+
+          <div class="lcd-window">
+            <div class="lcd-top-row">
+              <div class="lcd-time" id="lcd-time">00:00</div>
+              <div class="lcd-meta">
+                <div class="lcd-track" id="lcd-track">Audion 1999</div>
+                <div class="lcd-sub" id="lcd-sub">Ready &middot; 16-Step WebAudio</div>
+                <div class="lcd-specs"><span>44kHz</span><span>STEREO</span><span id="lcd-viz-mode">SPECTRUM</span></div>
+              </div>
+            </div>
+            <canvas id="viz-canvas" width="340" height="64" title="Click to cycle visualizer"></canvas>
+            <div class="step-led-bar" id="step-led-bar"></div>
+          </div>
+
+          <div class="transport-row">
+            <button class="t-btn" id="btn-prev" title="Previous track">&#9198;</button>
+            <button class="t-btn t-play" id="btn-play" title="Play / Pause">&#9654;</button>
+            <button class="t-btn" id="btn-stop" title="Stop">&#9632;</button>
+            <button class="t-btn" id="btn-next" title="Next track">&#9197;</button>
+            <div class="vol-wrap">
+              <button class="t-btn t-sm" id="btn-mute" title="Mute">&#128266;</button>
+              <input type="range" id="vol-slider" min="0" max="100" value="72" aria-label="Master volume">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="player-reflection" aria-hidden="true">
+        <div class="reflect-glow"></div>
+        <div class="reflect-time" id="reflect-time">00:00</div>
+      </div>
+    </div>
+
+    <section id="synth-drawer" class="drawer-open" aria-label="Synthesizer and Sequencer">
+      <div class="drawer-header">
+        <div class="drawer-title">
+          <strong>Pattern Sequencer &amp; Patch Lab</strong>
+          <span class="drawer-status" id="drawer-status">Editing: Audion 1999</span>
+        </div>
+        <div class="drawer-actions">
+          <button class="chip-btn" id="btn-rand">Mutate Pattern</button>
+          <button class="chip-btn" id="btn-clear">Clear Grid</button>
+        </div>
+      </div>
+
+      <div class="drawer-body">
+        <div class="seq-column">
+          <div id="sequencer-grid" class="seq-grid"></div>
+          <div class="mini-keys" id="mini-keys" aria-label="Live Synth Keyboard"></div>
+        </div>
+
+        <div class="controls-column">
+          <div class="control-card">
+            <h3>Synth Voice</h3>
+            <label class="ctrl-row">
+              <span>Wave</span>
+              <select id="ctrl-wave">
+                <option value="sawtooth">Sawtooth</option>
+                <option value="square">Square</option>
+                <option value="triangle">Triangle</option>
+                <option value="sine">Sine</option>
+              </select>
+            </label>
+            <label class="ctrl-row">
+              <span>BPM <b id="val-bpm">118</b></span>
+              <input type="range" id="ctrl-bpm" min="70" max="165" value="118">
+            </label>
+            <label class="ctrl-row">
+              <span>Cutoff <b id="val-cutoff">2400 Hz</b></span>
+              <input type="range" id="ctrl-cutoff" min="250" max="8000" value="2400">
+            </label>
+            <label class="ctrl-row">
+              <span>Resonance <b id="val-res">4.5</b></span>
+              <input type="range" id="ctrl-res" min="0.5" max="16" step="0.5" value="4.5">
+            </label>
+            <label class="ctrl-row">
+              <span>Echo <b id="val-delay">28%</b></span>
+              <input type="range" id="ctrl-delay" min="0" max="75" value="28">
+            </label>
+          </div>
+
+          <div class="control-card">
+            <h3>Saved Presets</h3>
+            <div class="preset-save-row">
+              <input type="text" id="preset-name" maxlength="48" placeholder="Patch name...">
+              <button class="chip-btn primary" id="btn-save-preset">Save</button>
+            </div>
+            <div id="preset-list" class="preset-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
